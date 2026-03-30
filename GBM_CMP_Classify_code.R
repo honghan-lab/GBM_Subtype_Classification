@@ -489,11 +489,11 @@ limma_filter = function(x, y, nfilter) {
 x=as.matrix(t(cve_gene_gbmlgg_cgga[,colnames(cve_gene_gbmlgg_cgga) %in% rownames(factors_gbmlgg_cgga2)]))
 y=factor(factors_gbmlgg_cgga2$Top_Enriched_GBM_Subtype)
 
-cvfit_glm_lasso=nestcv.glmnet(y = y, x = x, family = "multinomial", cv.cores = 10, alphaSet = 1, n_outer_folds = 5, n_inner_folds = 5, finalCV = T, filterFUN = limma_filter, filter_options = list(nfilter=50), verbose = T)
-cvfit_glm_ridge=nestcv.glmnet(y = y, x = x, family = "multinomial", cv.cores = 10, alphaSet = 0, n_outer_folds = 5, n_inner_folds = 5, finalCV = T, filterFUN = limma_filter, filter_options = list(nfilter=50), verbose = T)
-cvfit_glm_elasticnet=nestcv.glmnet(y = y, x = x, family = "multinomial", cv.cores = 10, alphaSet = 0.5, n_outer_folds = 5, n_inner_folds = 5, finalCV = T, filterFUN = limma_filter, filter_options = list(nfilter=50), verbose = T)
-cvfit_rf=nestcv.train(y = y, x = x, method = "rf",n_outer_folds = 5,n_inner_folds = 5, filterFUN = limma_filter, filter_options = list(nfilter=50),finalCV = T,tuneGrid=expand.grid(mtry=sqrt(ncol(x))),cv.cores = 10,savePredictions = "final")
-cvfit_xgb=nestcv.train(y = y, x = x, method = "xgbDART",n_outer_folds = 5,n_inner_folds = 5, filterFUN = limma_filter, filter_options = list(nfilter=50),finalCV = T,tuneGrid=expand.grid(nrounds = 10, max_depth = 2, eta = 0.30, rate_drop = 0.10, skip_drop = 0.10, colsample_bytree = 0.90, min_child_weight = 2, subsample = 0.75, gamma = 0.10),cv.cores = 10,savePredictions = "final")
+cvfit_glm_lasso=nestcv.glmnet(y = y, x = x, family = "multinomial", cv.cores = 10, alphaSet = 1, n_outer_folds = 5, n_inner_folds = 5, finalCV = T, filterFUN = limma_filter, filter_options = list(nfilter=75), verbose = T)
+cvfit_glm_ridge=nestcv.glmnet(y = y, x = x, family = "multinomial", cv.cores = 10, alphaSet = 0, n_outer_folds = 5, n_inner_folds = 5, finalCV = T, filterFUN = limma_filter, filter_options = list(nfilter=75), verbose = T)
+cvfit_glm_elasticnet=nestcv.glmnet(y = y, x = x, family = "multinomial", cv.cores = 10, alphaSet = 0.5, n_outer_folds = 5, n_inner_folds = 5, finalCV = T, filterFUN = limma_filter, filter_options = list(nfilter=75), verbose = T)
+cvfit_rf=nestcv.train(y = y, x = x, method = "rf",n_outer_folds = 5,n_inner_folds = 5, filterFUN = limma_filter, filter_options = list(nfilter=75),finalCV = T,tuneGrid=expand.grid(mtry=sqrt(ncol(x))),cv.cores = 10,savePredictions = "final")
+cvfit_xgb=nestcv.train(y = y, x = x, method = "xgbDART",n_outer_folds = 5,n_inner_folds = 5, filterFUN = limma_filter, filter_options = list(nfilter=75),finalCV = T,tuneGrid=expand.grid(nrounds = 10, max_depth = 2, eta = 0.30, rate_drop = 0.10, skip_drop = 0.10, colsample_bytree = 0.90, min_child_weight = 2, subsample = 0.75, gamma = 0.10),cv.cores = 10,savePredictions = "final")
 
 saveRDS(cvfit_glm_lasso,"Pub_CMP/GBM_Subtype_GLM_Lasso_Classifier.rds")
 saveRDS(cvfit_glm_ridge,"Pub_CMP/GBM_Subtype_GLM_Ridge_Classifier.rds")
@@ -710,7 +710,7 @@ sub_factors_gbmlgg_glass$Risk_Group="Assign"
 sub_factors_gbmlgg_glass[sub_factors_gbmlgg_glass$All_Surv>=surv_cutpoint(data = sub_factors_gbmlgg_glass, time = "OS_Time_Months", event = "OS", variables = "All_Surv", minprop = 0.25)$cutpoint$cutpoint,]$Risk_Group="High-Risk"
 sub_factors_gbmlgg_glass[sub_factors_gbmlgg_glass$All_Surv<surv_cutpoint(data = sub_factors_gbmlgg_glass, time = "OS_Time_Months", event = "OS", variables = "All_Surv", minprop = 0.25)$cutpoint$cutpoint,]$Risk_Group="Low-Risk"
 
-sub_factors_gbmlgg=rbind(data.frame(Dataset="TCGA",sub_factors_gbmlgg_tcga[,c("OS_Time","OS","Risk_Group","Top_Enriched_GBM_Subtype")]),data.frame(Dataset="CGGA",sub_factors_gbmlgg_cgga[,c("OS_Time","OS","Risk_Group","Top_Enriched_GBM_Subtype")]),data.frame(Dataset="GLASS",OS_Time=30.417*sub_factors_gbmlgg_glass[,c("OS_Time_Months")],sub_factors_gbmlgg_glass[,c("OS","Risk_Group","Top_Enriched_GBM_Subtype")]))
+sub_factors_gbmlgg=rbind(data.frame(Dataset="TCGA",sub_factors_gbmlgg_tcga[,c("OS_Time","OS","Risk_Group","Top_Enriched_GBM_Subtype","Diagnosis_Age","Sex")]),data.frame(Dataset="CGGA",sub_factors_gbmlgg_cgga[,c("OS_Time","OS","Risk_Group","Top_Enriched_GBM_Subtype","Diagnosis_Age","Sex")]),data.frame(Dataset="GLASS",OS_Time=30.417*sub_factors_gbmlgg_glass[,c("OS_Time_Months")],sub_factors_gbmlgg_glass[,c("OS","Risk_Group","Top_Enriched_GBM_Subtype","Diagnosis_Age","Sex")]))
 write.csv(data.frame(Sample_ID=rownames(sub_factors_gbmlgg),sub_factors_gbmlgg[,c("Dataset","Risk_Group")]),"Pub_CMP/Predicted_GBM_Survival_Groups.csv",row.names=F)
 
 colnames(surv)=c("Ensembl Gene ID", "HGNC Symbol", "Entrez Gene ID", "Coefficient")
@@ -728,7 +728,7 @@ fig5c=(ggsurvplot(fit,legend.title = "Risk Group",surv.median.line = "hv",pval =
 
 
 sub_factors_gbmlgg$Risk_Group=factor(sub_factors_gbmlgg$Risk_Group,levels = c("Low-Risk","High-Risk"))
-fit2 = summary(coxph(Surv(OS_Time/30.417, OS) ~ Risk_Group+strata(Dataset), data = sub_factors_gbmlgg))
+fit2 = summary(coxph(Surv(OS_Time/30.417, OS) ~ Risk_Group+Sex+Diagnosis_Age+strata(Dataset), data = sub_factors_gbmlgg))
 df=data.frame(Risk_Group=c("Low-Risk","High-Risk"),HR=c(1,fit2$coefficients[,2][1]),lower_CI=c(1,fit2$conf.int[,3][1]),upper_CI=c(1,fit2$conf.int[,4][1]),pval=c(1,fit2$coefficients[,5][1]))
 df$Risk_Group=paste0(df$Risk_Group, " (HR=",round(df$HR,2),")\n(",round(df$lower_CI,2),"-",round(df$upper_CI,2),")")
 df$Risk_Group[1]="Low-Risk (Reference)"
