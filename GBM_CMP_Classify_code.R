@@ -196,7 +196,7 @@ figs1d=ggplot(rbind(factors_gbmlgg_tcga2[,c("GSVA_CLS","GSVA_MES","GSVA_PN")],fa
 #################################################
 #####Survival (Bulk GBM)#######
 #################################################
-temp=rbind(data.frame(Dataset="TCGA",factors_gbmlgg_tcga2[factors_gbmlgg_tcga2$Recurrence_Status=="Primary"&factors_gbmlgg_tcga2$Dropped_Sample==F,c("Top_Enriched_GBM_Subtype","OS","OS_Time")]),data.frame(Dataset="CGGA",factors_gbmlgg_cgga2[factors_gbmlgg_cgga2$Recurrence_Status=="Primary"&factors_gbmlgg_cgga2$Dropped_Sample==F,c("Top_Enriched_GBM_Subtype","OS","OS_Time")]),data.frame(Dataset="GLASS",factors_gbmlgg_glass2[factors_gbmlgg_glass2$Recurrence_Status=="Primary"&factors_gbmlgg_glass2$Dropped_Sample==F,c("Top_Enriched_GBM_Subtype","OS")],OS_Time=30.417*factors_gbmlgg_glass2[factors_gbmlgg_glass2$Recurrence_Status=="Primary"&factors_gbmlgg_glass2$Dropped_Sample==F,c("OS_Time_Months")]))
+temp=rbind(data.frame(Dataset="TCGA",factors_gbmlgg_tcga2[factors_gbmlgg_tcga2$Recurrence_Status=="Primary"&factors_gbmlgg_tcga2$Dropped_Sample==F,c("Top_Enriched_GBM_Subtype","GSVA_CLS","GSVA_MES","GSVA_PN","Diagnosis_Age","Sex","OS","OS_Time")]),data.frame(Dataset="CGGA",factors_gbmlgg_cgga2[factors_gbmlgg_cgga2$Recurrence_Status=="Primary"&factors_gbmlgg_cgga2$Dropped_Sample==F,c("Top_Enriched_GBM_Subtype","GSVA_CLS","GSVA_MES","GSVA_PN","Diagnosis_Age","Sex","OS","OS_Time")]),data.frame(Dataset="GLASS",factors_gbmlgg_glass2[factors_gbmlgg_glass2$Recurrence_Status=="Primary"&factors_gbmlgg_glass2$Dropped_Sample==F,c("Top_Enriched_GBM_Subtype","GSVA_CLS","GSVA_MES","GSVA_PN","Diagnosis_Age","Sex","OS")],OS_Time=30.417*factors_gbmlgg_glass2[factors_gbmlgg_glass2$Recurrence_Status=="Primary"&factors_gbmlgg_glass2$Dropped_Sample==F,c("OS_Time_Months")]))
 
 fit1=survfit(Surv(OS_Time/30.417, OS) ~ Top_Enriched_GBM_Subtype, data = temp)
 fig3a=(ggsurvplot(fit1,legend.title = "GBM\nSubtype",surv.median.line = "hv",pval = TRUE, break.time.by = 12,risk.table = T, conf.int = F,palette = c("indianred3","seagreen3","dodgerblue3"),legend.labs=c("CLS", "MES", "PN"),pval.coord = c(30, 0.5),test.for.trend = T,xlim=c(0,60),pval.size = 3,ggtheme = theme_classic(),size=0.5,censor.size=3))[[1]]+theme(text = element_text(size = 6),legend.key.height = unit(0.25, "lines"),legend.position = "top",legend.justification = "center")+xlab("Time (Months)")+ylab("Probability of Survival")+guides(colour=guide_legend(title="GBM\nSubtype", nrow = 1, byrow = TRUE))
@@ -210,11 +210,16 @@ figs3b=(ggsurvplot(fit1,legend.title = "GBM\nSubtype",surv.median.line = "hv",pv
 fit1=survfit(Surv(OS_Time/30.417, OS) ~ Top_Enriched_GBM_Subtype, data = temp[temp$Dataset=="GLASS",])
 figs3c=(ggsurvplot(fit1,legend.title = "GBM\nSubtype",surv.median.line = "hv",pval = TRUE, break.time.by = 12,risk.table = T, conf.int = F,palette = c("indianred3","seagreen3","dodgerblue3"),legend.labs=c("CLS", "MES", "PN"),pval.coord = c(30, 0.5),test.for.trend = T,xlim=c(0,60),pval.size = 3,ggtheme = theme_classic(),size=0.5,censor.size=3))[[1]]+theme(text = element_text(size = 6),legend.key.height = unit(0.25, "lines"),legend.position = "top",legend.justification = "center")+xlab("Time (Months)")+ylab("Probability of Survival")+guides(colour=guide_legend(title="GBM\nSubtype", nrow = 2, byrow = TRUE))
 
-fit2 = summary(coxph(Surv(OS_Time/30.417, OS) ~ Top_Enriched_GBM_Subtype+strata(Dataset), data = temp))
+fit2 = summary(coxph(Surv(OS_Time/30.417, OS) ~ Top_Enriched_GBM_Subtype+Sex+Diagnosis_Age+strata(Dataset), data = temp))
 df=data.frame(GBM_Subtype=c("CLS","MES","PN"),HR=c(1,fit2$coefficients[,2][1:2]),lower_CI=c(1,fit2$conf.int[,3][1:2]),upper_CI=c(1,fit2$conf.int[,4][1:2]),pval=c(1,fit2$coefficients[,5][1:2]))
 df$GBM_Subtype=paste0(df$GBM_Subtype, " (HR=",round(df$HR,2),")\n(",round(df$lower_CI,2),"-",round(df$upper_CI,2),")")
 df$GBM_Subtype[1]="CLS (Reference)"
 fig3b=ggplot(df, aes(x = factor(GBM_Subtype,levels=rev(unique(GBM_Subtype))), y = HR, ymin = lower_CI, ymax = upper_CI)) + geom_pointrange(size = 0.5) + geom_hline(yintercept = 1, linetype = "dashed", color = "red") + coord_flip() + scale_y_log10(breaks = c(0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5)) + labs( x = "GBM Subtype", y = "Hazard Ratio (95% CI)") + theme_classic() + theme(panel.grid.minor = element_blank(), axis.text.y = element_text(hjust = 1),text = element_text(size = 6))
+
+fit2 = summary(coxph(Surv(OS_Time/30.417, OS) ~ GSVA_CLS+GSVA_MES+GSVA_PN+Sex+Diagnosis_Age+strata(Dataset), data = temp))
+df=data.frame(GBM_Subtype=c("CLS","MES","PN"),HR=c(fit2$coefficients[,2][1:3]),lower_CI=c(fit2$conf.int[,3][1:3]),upper_CI=c(fit2$conf.int[,4][1:3]),pval=c(fit2$coefficients[,5][1:3]))
+df$GBM_Subtype=paste0(df$GBM_Subtype, " (HR=",round(df$HR,2),")\n(",round(df$lower_CI,2),"-",round(df$upper_CI,2),")")
+figs3d=ggplot(df, aes(x = factor(GBM_Subtype,levels=rev(unique(GBM_Subtype))), y = HR, ymin = lower_CI, ymax = upper_CI)) + geom_pointrange(size = 0.5) + geom_hline(yintercept = 1, linetype = "dashed", color = "red") + coord_flip() + scale_y_log10(breaks = c(0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7)) + labs( x = "GBM Subtype", y = "Hazard Ratio (95% CI)") + theme_classic() + theme(panel.grid.minor = element_blank(), axis.text.y = element_text(hjust = 1),text = element_text(size = 6))
 
 sub_factors_gbmlgg_tcga2=factors_gbmlgg_tcga2[factors_gbmlgg_tcga2$Recurrence_Status=="Primary",] %>% drop_na(OS_Time)
 sub_factors_gbmlgg_tcga2[,c(15,16)]=sapply(sub_factors_gbmlgg_tcga2[,c(15,16)],as.numeric)
@@ -452,21 +457,21 @@ enrich_gbmlgg_CLS$Term=sub('(.*)\\s\\(.*', '\\1',enrich_gbmlgg_CLS$Term)
 enrich_gbmlgg_CLS$Adjusted.P.value=signif(enrich_gbmlgg_CLS$Adjusted.P.value,2)
 enrich_gbmlgg_CLS$P.value=round(log10(enrich_gbmlgg_CLS$Adjusted.P.value),1)
 enrich_gbmlgg_CLS$Term=str_wrap(gsub(" Human","",enrich_gbmlgg_CLS$Term), width = 30)
-figs2a=plotEnrich(enrich_gbmlgg_CLS, showTerms = 7, numChar = 100,xlab="Enriched Terms",ylab="Gene Count",orderBy = "P.value")+theme_classic()+scale_fill_continuous(high="indianred4",low="indianred1",labels = scales::label_number(accuracy = 1))+ theme(text = element_text(size = 6), plot.title = element_blank(),legend.position = "bottom",legend.justification = "left",legend.key.width  = unit(0.75, "lines"),legend.key.height = unit(0.4, "lines"),legend.margin=margin(c(0,0,0,-25)))+ guides(fill=guide_colourbar(title="Log10\nAdjusted\np-value"))
+figs2a=plotEnrich(enrich_gbmlgg_CLS, showTerms = 7, numChar = 100,xlab="Enriched Terms",ylab="Gene Count",orderBy = "P.value")+theme_classic()+scale_fill_continuous(high="indianred4",low="indianred1",labels = scales::label_number(accuracy = 1))+ theme(text = element_text(size = 6), plot.title = element_blank(), legend.position = "bottom", legend.justification = "left", legend.box.just = "left", legend.margin = margin(t = -5, r = 0, b = 0, l = -35), legend.box.margin = margin(0, 0, 0, 0), legend.key.width  = unit(0.75, "lines"), legend.key.height = unit(0.4, "lines"))+ guides(fill=guide_colourbar(title="Log10\nAdjusted\np-value"))
 
 enrich_gbmlgg_MES=data.frame(head(enrich_gbmlgg_MES_up[[2]][order(enrich_gbmlgg_MES_up[[2]]$P.value),] %>% .[grepl("Human",.$Term) & grepl("Cortex|Brain",.$Term),],7),Sign="Upregulated")
 enrich_gbmlgg_MES$Term=sub('(.*)\\s\\(.*', '\\1',enrich_gbmlgg_MES$Term)
 enrich_gbmlgg_MES$Adjusted.P.value=signif(enrich_gbmlgg_MES$Adjusted.P.value,2)
 enrich_gbmlgg_MES$P.value=round(log10(enrich_gbmlgg_MES$Adjusted.P.value),1)
 enrich_gbmlgg_MES$Term=str_wrap(gsub(" Human","",enrich_gbmlgg_MES$Term), width = 30)
-figs2b=plotEnrich(enrich_gbmlgg_MES, showTerms = 7, numChar = 100,xlab="Enriched Terms",ylab="Gene Count",orderBy = "P.value")+theme_classic()+scale_fill_continuous(high="seagreen4",low="seagreen1",labels = scales::label_number(accuracy = 1))+ theme(text = element_text(size = 6), plot.title = element_blank(),legend.position = "bottom",legend.justification = "left",legend.key.width  = unit(0.75, "lines"),legend.key.height = unit(0.4, "lines"),legend.margin=margin(c(0,0,0,-25)))+ guides(fill=guide_colourbar(title="Log10\nAdjusted\np-value"))
+figs2b=plotEnrich(enrich_gbmlgg_MES, showTerms = 7, numChar = 100,xlab="Enriched Terms",ylab="Gene Count",orderBy = "P.value")+theme_classic()+scale_fill_continuous(high="seagreen4",low="seagreen1",labels = scales::label_number(accuracy = 1))+ theme(text = element_text(size = 6), plot.title = element_blank(), legend.position = "bottom", legend.justification = "left", legend.box.just = "left", legend.margin = margin(t = -5, r = 0, b = 0, l = -35), legend.box.margin = margin(0, 0, 0, 0), legend.key.width  = unit(0.75, "lines"), legend.key.height = unit(0.4, "lines"))+ guides(fill=guide_colourbar(title="Log10\nAdjusted\np-value"))
 
 enrich_gbmlgg_PN=data.frame(head(enrich_gbmlgg_PN_up[[2]][order(enrich_gbmlgg_PN_up[[2]]$P.value),] %>% .[grepl("Human",.$Term) & grepl("Cortex|Brain",.$Term),],7),Sign="Upregulated")
 enrich_gbmlgg_PN$Term=sub('(.*)\\s\\(.*', '\\1',enrich_gbmlgg_PN$Term)
 enrich_gbmlgg_PN$Adjusted.P.value=signif(enrich_gbmlgg_PN$Adjusted.P.value,2)
 enrich_gbmlgg_PN$P.value=round(log10(enrich_gbmlgg_PN$Adjusted.P.value),1)
 enrich_gbmlgg_PN$Term=str_wrap(gsub(" Human","",enrich_gbmlgg_PN$Term), width = 30)
-figs2c=plotEnrich(enrich_gbmlgg_PN, showTerms = 7, numChar = 100,xlab="Enriched Terms",ylab="Gene Count",orderBy = "P.value")+theme_classic()+scale_fill_continuous(high="dodgerblue4",low="dodgerblue1",labels = scales::label_number(accuracy = 1))+ theme(text = element_text(size = 6), plot.title = element_blank(),legend.position = "bottom",legend.justification = "left",legend.key.width  = unit(0.75, "lines"),legend.key.height = unit(0.4, "lines"),legend.margin=margin(c(0,0,0,-25)))+ guides(fill=guide_colourbar(title="Log10\nAdjusted\np-value"))
+figs2c=plotEnrich(enrich_gbmlgg_PN, showTerms = 7, numChar = 100,xlab="Enriched Terms",ylab="Gene Count",orderBy = "P.value")+theme_classic()+scale_fill_continuous(high="dodgerblue4",low="dodgerblue1",labels = scales::label_number(accuracy = 1))+ theme(text = element_text(size = 6), plot.title = element_blank(), legend.position = "bottom", legend.justification = "left", legend.box.just = "left", legend.margin = margin(t = -5, r = 0, b = 0, l = -35), legend.box.margin = margin(0, 0, 0, 0), legend.key.width  = unit(0.75, "lines"), legend.key.height = unit(0.4, "lines"))+ guides(fill=guide_colourbar(title="Log10\nAdjusted\np-value"))
 
 ##################################################################
 #####Molecular Signature Classification (Bulk GBM)#####
@@ -737,7 +742,7 @@ fig5d=ggplot(df, aes(x = factor(Risk_Group,levels=rev(unique(Risk_Group))), y = 
 temp=data.frame(rbind(data.frame(GBM_Subtype=table(sub_factors_gbmlgg[sub_factors_gbmlgg$Risk_Group=="High-Risk","Top_Enriched_GBM_Subtype"]),Risk_Group="High-Risk"),data.frame(GBM_Subtype=table(sub_factors_gbmlgg[sub_factors_gbmlgg$Risk_Group=="Low-Risk","Top_Enriched_GBM_Subtype"]),Risk_Group="Low-Risk")))
 colnames(temp)=c("GBM_Subtype","value","Risk_Group")
 temp$value=as.numeric(temp$value)
-fig5e=ggplot(data = temp) + geom_mosaic(aes(weight = value, x = Risk_Group, fill = GBM_Subtype))+scale_fill_manual(values=c(CLS="indianred3",MES="seagreen3",PN="dodgerblue3"))+ylab("Fraction of Samples")+labs(fill = "GBM\nSubtype")+xlab("Risk Group")+scale_y_continuous(breaks = scales::pretty_breaks(n = 10))+theme_classic()+ theme(text = element_text(size = 6))
+fig5e=ggplot(data = temp) + geom_mosaic(aes(weight = value, x = Risk_Group, fill = GBM_Subtype))+scale_fill_manual(values=c(CLS="indianred3",MES="seagreen3",PN="dodgerblue3"))+ylab("Fraction of Samples")+labs(fill = "GBM\nSubtype")+xlab("Risk Group")+scale_y_continuous(breaks = scales::pretty_breaks(n = 10))+theme_classic()+ theme(text = element_text(size = 6))+scale_x_productlist(name = "Risk Group")
 
 
 roc_surv_tcga = timeROC(T = sub_factors_gbmlgg_tcga$OS_Time,delta = sub_factors_gbmlgg_tcga$OS,marker = sub_factors_gbmlgg_tcga$All_Surv,cause = 1,times = c(365*3,365*5))
@@ -754,17 +759,17 @@ figs5b=ggplot(roc_5year, aes(x=FP, y=TP, color=factor(Dataset,levels=unique(Data
 temp=data.frame(rbind(data.frame(GBM_Subtype=table(sub_factors_gbmlgg[sub_factors_gbmlgg$Risk_Group=="High-Risk"&sub_factors_gbmlgg$Dataset=="TCGA","Top_Enriched_GBM_Subtype"]),Risk_Group="High-Risk"),data.frame(GBM_Subtype=table(sub_factors_gbmlgg[sub_factors_gbmlgg$Risk_Group=="Low-Risk"&sub_factors_gbmlgg$Dataset=="TCGA","Top_Enriched_GBM_Subtype"]),Risk_Group="Low-Risk")))
 colnames(temp)=c("GBM_Subtype","value","Risk_Group")
 temp$value=as.numeric(temp$value)
-figs5c=ggplot(data = temp) + geom_mosaic(aes(weight = value, x = Risk_Group, fill = GBM_Subtype))+scale_fill_manual(values=c(CLS="indianred3",MES="seagreen3",PN="dodgerblue3"))+ylab("Fraction of Samples")+labs(fill = "GBM\nSubtype")+xlab("Risk Group")+scale_y_continuous(breaks = scales::pretty_breaks(n = 10))+theme_classic()+ theme(text = element_text(size = 6),legend.key.width = unit(0.75, "lines"))
+figs5c=ggplot(data = temp) + geom_mosaic(aes(weight = value, x = Risk_Group, fill = GBM_Subtype))+scale_fill_manual(values=c(CLS="indianred3",MES="seagreen3",PN="dodgerblue3"))+ylab("Fraction of Samples")+labs(fill = "GBM\nSubtype")+xlab("Risk Group")+scale_y_continuous(breaks = scales::pretty_breaks(n = 10))+theme_classic()+ theme(text = element_text(size = 6),legend.key.width = unit(0.75, "lines"))+scale_x_productlist(name = "Risk Group")
 
 temp=data.frame(rbind(data.frame(GBM_Subtype=table(sub_factors_gbmlgg[sub_factors_gbmlgg$Risk_Group=="High-Risk"&sub_factors_gbmlgg$Dataset=="CGGA","Top_Enriched_GBM_Subtype"]),Risk_Group="High-Risk"),data.frame(GBM_Subtype=table(sub_factors_gbmlgg[sub_factors_gbmlgg$Risk_Group=="Low-Risk"&sub_factors_gbmlgg$Dataset=="CGGA","Top_Enriched_GBM_Subtype"]),Risk_Group="Low-Risk")))
 colnames(temp)=c("GBM_Subtype","value","Risk_Group")
 temp$value=as.numeric(temp$value)
-figs5d=ggplot(data = temp) + geom_mosaic(aes(weight = value, x = Risk_Group, fill = GBM_Subtype))+scale_fill_manual(values=c(CLS="indianred3",MES="seagreen3",PN="dodgerblue3"))+ylab("Fraction of Samples")+labs(fill = "GBM\nSubtype")+xlab("Risk Group")+scale_y_continuous(breaks = scales::pretty_breaks(n = 10))+theme_classic()+ theme(text = element_text(size = 6),legend.key.width = unit(0.75, "lines"))
+figs5d=ggplot(data = temp) + geom_mosaic(aes(weight = value, x = Risk_Group, fill = GBM_Subtype))+scale_fill_manual(values=c(CLS="indianred3",MES="seagreen3",PN="dodgerblue3"))+ylab("Fraction of Samples")+labs(fill = "GBM\nSubtype")+xlab("Risk Group")+scale_y_continuous(breaks = scales::pretty_breaks(n = 10))+theme_classic()+ theme(text = element_text(size = 6),legend.key.width = unit(0.75, "lines"))+scale_x_productlist(name = "Risk Group")
 
 temp=data.frame(rbind(data.frame(GBM_Subtype=table(sub_factors_gbmlgg[sub_factors_gbmlgg$Risk_Group=="High-Risk"&sub_factors_gbmlgg$Dataset=="GLASS","Top_Enriched_GBM_Subtype"]),Risk_Group="High-Risk"),data.frame(GBM_Subtype=table(sub_factors_gbmlgg[sub_factors_gbmlgg$Risk_Group=="Low-Risk"&sub_factors_gbmlgg$Dataset=="GLASS","Top_Enriched_GBM_Subtype"]),Risk_Group="Low-Risk")))
 colnames(temp)=c("GBM_Subtype","value","Risk_Group")
 temp$value=as.numeric(temp$value)
-figs5e=ggplot(data = temp) + geom_mosaic(aes(weight = value, x = Risk_Group, fill = GBM_Subtype))+scale_fill_manual(values=c(CLS="indianred3",MES="seagreen3",PN="dodgerblue3"))+ylab("Fraction of Samples")+labs(fill = "GBM\nSubtype")+xlab("Risk Group")+scale_y_continuous(breaks = scales::pretty_breaks(n = 10))+theme_classic()+ theme(text = element_text(size = 6),legend.key.width = unit(0.75, "lines"))
+figs5e=ggplot(data = temp) + geom_mosaic(aes(weight = value, x = Risk_Group, fill = GBM_Subtype))+scale_fill_manual(values=c(CLS="indianred3",MES="seagreen3",PN="dodgerblue3"))+ylab("Fraction of Samples")+labs(fill = "GBM\nSubtype")+xlab("Risk Group")+scale_y_continuous(breaks = scales::pretty_breaks(n = 10))+theme_classic()+ theme(text = element_text(size = 6),legend.key.width = unit(0.75, "lines"))+scale_x_productlist(name = "Risk Group")
 
 #########################################################################
 #####Assemble Plots#####
@@ -807,9 +812,10 @@ plot_grid("",plot3_1, ncol = 1,rel_heights=c(0.1,1))
 dev.off()
 
 plots3_1=plot_grid(figs3a, figs3b, figs3c, labels = c('A', 'B', 'C'), label_size = 10, rel_widths = c(1, 1, 1),ncol = 3)
+plots3_2=plot_grid(figs3d, labels = c('D'), label_size = 10, rel_widths = c(1),ncol = 1)
 
-pdf("Pub_CMP/SupFig3.pdf",height=2.5,width=6.5)
-plot_grid("",plots3_1, ncol = 1,rel_heights=c(0.1,1))
+pdf("Pub_CMP/SupFig3.pdf",height=5,width=6.5)
+plot_grid("",plots3_1, plots3_2, ncol = 1,rel_heights=c(0.1,1,1))
 dev.off()
 
 
@@ -835,7 +841,7 @@ dev.off()
 
 
 plot5_1=plot_grid(fig5a, fig5b, fig5c, labels = c('A', 'B', 'C'), label_size = 10, rel_widths = c(1, 1, 1),ncol = 3)
-plot5_2=plot_grid(fig5d, fig5e, labels = c('E', 'F'), label_size = 10, rel_widths = c(1, 1),ncol = 2)
+plot5_2=plot_grid(fig5d, fig5e, labels = c('D', 'E'), label_size = 10, rel_widths = c(1, 1),ncol = 2)
 
 pdf("Pub_CMP/Fig5.pdf",height=4,width=6.5)
 plot_grid("",plot5_1,plot5_2, ncol = 1,rel_heights=c(0.1,1,1))
