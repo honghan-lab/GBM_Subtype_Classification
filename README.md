@@ -6,12 +6,13 @@ Glioblastoma (GBM) exhibits extensive inter- and intra-tumoral heterogeneity, co
 - Loading libraries
 - Preparing covariate data
 - Preparing gene counts
-- Machine learning classifier training and validation for glioma type and survival prediction 
+- Machine learning classifier training and validation for GBM subtype prediction
+- Survival prediction meta-analysis
 - Generating UMAPs
 - Differential expression of genes (DEG) analysis
 - Pathway enrichment analysis
 - Figure generation
-### Trained models for glioma type prediction (RDS file format)
+### Trained models for GBM subtype prediction (RDS file format)
 - Elastic net penalty GLM (GBM_GLM_ElasticNet_Classifier.rds)
 - Ridge penalty GLM (GBM_GLM_Ridge_Classifier.rds)
 - Lasso penalty GLM (GBM_GLM_Lasso_Classifier.rds)
