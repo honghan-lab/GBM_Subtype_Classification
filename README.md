@@ -13,10 +13,10 @@ Glioblastoma (GBM) exhibits profound inter- and intra-tumoral heterogeneity, com
 - Deconvolution and entropy analysis
 - Figure generation
 ### Trained models for GBM subtype prediction (RDS file format)
-- Elastic net penalty GLM (GBM_GLM_ElasticNet_Classifier.rds)
-- Ridge penalty GLM (GBM_GLM_Ridge_Classifier.rds)
-- Lasso penalty GLM (GBM_GLM_Lasso_Classifier.rds)
-- Random forest (GBM_RandomForest_Classifier.rds)
-- XGBoost (GBM_XGBoost_Classifier.rds)
+- Elastic net penalty GLM (GBM_Subtype_GLM_ElasticNet_Classifier.rds)
+- Ridge penalty GLM (GBM_Subtype_GLM_Ridge_Classifier.rds)
+- Lasso penalty GLM (GBM_Subtype_GLM_Lasso_Classifier.rds)
+- Random forest (GBM_Subtype_RandomForest_Classifier.rds)
+- XGBoost (GBM_Subtype_XGBoost_Classifier.rds)
 ### Trained models for GBM survival prediction (RDS file format)
 - Lasso Cox GLM models for pan-GBM, CLS, MES, and PN survival (GBM_Subtype_Survival_Models.rds)
